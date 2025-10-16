@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Project 1</title>
+    <meta name="google" content="notranslate" />
+    <link rel="shortcut icon" href="assets/favicon.webp" type="image/x-icon" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="script.js"></script>
+  </head>
+  <body>
+<script type="x-shader/x-vertex" id="vertex-shader">
+  attribute vec2 position;
+void main() {
+  gl_Position = vec4(position, 0.0, 1.0);
+}
+  </script>
+<script type="x-shader/x-fragment" id="fragment-shader">
+  precision mediump float;
+
+ #define ITER_MAX 250
+
+ uniform float width;
+ uniform float height;
+ uniform vec2 c0; // constant in Julia iterative formula
+ uniform int algo;
+
+ vec2 iResolution;
+ vec2 z;
+
+void main(){
+
+  iResolution = vec2(width, height);
+
+  float dist, thismin;
+
+  float zoom = 1.5;     // defines width of displayed area in the complex plane
+
+  z = (gl_FragCoord.xy - 0.5 * iResolution.xy  ) / min(width, height) * 2.0 * zoom ;
+  vec2 grad = vec2(1.0,0.0);
+  dist = min(abs(z.x),abs(z.y));
+
+  int k = 0;
+
+  for (int kk = 0; kk < ITER_MAX; ++kk) {
+    grad = 2.0 * vec2(z.x * grad.x - z.y * grad.y, z.x * grad.y + z.y * grad.x);
+    z = vec2 (z.x * z.x - z.y * z.y, 2.0 * z.x * z.y) + c0; // Julia formula, normal
+    if (dot(z,z) > 4.0) break;
+      thismin = abs(z.x)/length(grad);
+
+    if (thismin < dist) {
+      dist = thismin;
+      k = kk  - (kk / 6) * 6;
+    }
+  };
+  vec3 s;
+  if (k==0) s=vec3(0.0 , 0.0 , 1.0);
+  else if (k==1) s=vec3(1.0 , 1.0 , 0.0);
+  else if (k==2) s=vec3(1.0 , 0.0 , 0.0);
+  else if (k==3) s=vec3(0.0 , 1.0 , 1.0);
+  else if (k==4) s=vec3(0.0 , 1.0 , 0.0);
+  else s=vec3(1.0 , 0.0 , 1.0);
+
+  float lineWidth = 0.003;
+        float color = 1.0 - smoothstep(lineWidth, lineWidth + 0.005, dist);
+      gl_FragColor = vec4(s * color, 1.0); //
+
+}
+  </script>
+  </body>
+</html>
